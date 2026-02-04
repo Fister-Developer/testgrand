@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Grand Kill-list | 32 Server</title>
+<style>
+  :root{
+    --bg:#07070a;
+    --muted:#bfc3c9;
+    --card:#0f1114;
+    --glass: rgba(255,255,255,0.03);
+    --radius:12px;
+  }
+  html,body{height:100%;margin:0;font-family:Inter,system-ui,Segoe UI,Roboto,"Helvetica Neue",Arial;color:var(--muted);background:linear-gradient(180deg,#05060a 0%, #0f1220 100%);-webkit-font-smoothing:antialiased}
+  .container{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:28px;box-sizing:border-box;}
+  .card{width:100%;max-width:1100px;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));border-radius:16px;padding:20px;box-shadow: 0 8px 30px rgba(2,6,23,0.7);backdrop-filter: blur(6px);}
+  header{display:flex;flex-direction:column;align-items:center;gap:14px}
+  h1{margin:0;font-size:28px;color:#fff;letter-spacing:0.6px}
+  .banner{width:100%;max-height:260px;border-radius:10px;overflow:hidden;background:#0b1220;display:flex;align-items:center;justify-content:center}
+  .banner img{width:100%;height:100%;object-fit:cover;display:block}
+  .buttons{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:14px}
+  .org-btn{padding:12px 18px;border-radius:10px;border:none;cursor:pointer;font-weight:600;min-width:180px;box-shadow:0 6px 18px rgba(0,0,0,0.5);transition:transform .14s,box-shadow .14s}
+  .org-btn:active{transform:translateY(2px)}
+  .tmb{background:linear-gradient(180deg,#185f2f,#0b421f);color:#e6ffe6;box-shadow:0 8px 30px rgba(25,120,60,0.14)}
+  .krg{background:linear-gradient(180deg,#f2d26b,#e6c23e);color:#2b2300;box-shadow:0 8px 30px rgba(200,150,20,0.12)}
+  .kav{background:linear-gradient(180deg,#0b2b4f,#021633);color:#dbe9ff;box-shadow:0 8px 30px rgba(10,30,70,0.14)}
+  .oreh{background:linear-gradient(180deg,#6b2bd6,#3b1670);color:#fff1ff;box-shadow:0 8px 30px rgba(90,40,160,0.14)}
+  /* top5 */
+  .top5{width:100%;max-width:760px;margin-top:16px;border-radius:12px;padding:12px;background:linear-gradient(90deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));box-shadow:0 10px 30px rgba(2,6,23,0.6);border:1px solid rgba(255,255,255,0.03)}
+  .top5 h3{margin:0 0 8px 0;color:#fff;font-size:16px}
+  .top5-list{display:flex;flex-direction:column;gap:8px}
+  .top5-item{display:flex;justify-content:space-between;align-items:center;padding:10px;border-radius:10px;background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.005));border:1px solid rgba(255,255,255,0.02)}
+  .top5-item .left{display:flex;gap:12px;align-items:center}
+  .org-pill{min-width:12px;height:12px;border-radius:4px;display:inline-block}
+  .nick{font-weight:700;color:#fff}
+  .kills-badge{font-weight:800;background:rgba(255,255,255,0.04);padding:6px 10px;border-radius:8px}
+  /* view */
+  .view{margin-top:18px;display:none}
+  .view.active{display:block}
+  .topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+  .back-btn{padding:8px 12px;border-radius:8px;border:none;cursor:pointer;background:#222;color:#fff}
+  .org-title{font-weight:700;color:#fff}
+  .table-wrap{margin-top:14px;overflow:auto;border-radius:10px;background:var(--glass);padding:12px}
+  table{width:100%;border-collapse:collapse;color:var(--muted);min-width:560px}
+  th,td{padding:10px 12px;text-align:left;border-bottom:1px solid rgba(255,255,255,0.03)}
+  th{font-size:13px;font-weight:700;color:#cfd6dd;letter-spacing:0.4px}
+  td .kills{font-weight:700;color:#fff}
+  @media (max-width:720px){
+    .org-btn{min-width:48%}
+    table{min-width:0}
+    h1{font-size:20px}
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="card" role="main" aria-labelledby="main-title">
+    <header>
+      <h1 id="main-title">Grand Kill-list | 32 Server</h1>
+
+      <!-- Banner (URL задаётся в скрипте) -->
+      <div class="banner" id="banner" aria-hidden="false">
+        <img id="bannerImg" alt="Banner" src="">
+      </div>
+
+      <!-- Top-5 box -->
+      <div class="top5" id="top5Box" aria-live="polite">
+        <h3>Top-5 — лучшие киллеры (по количеству убийств)</h3>
+        <div class="top5-list" id="top5List">
+          <!-- items injected here -->
+          <div style="color:#7f8aa2;">Загрузка данных…</div>
+        </div>
+      </div>
+
+      <!-- Org buttons -->
+      <div class="buttons" role="navigation" aria-label="Организации">
+        <button class="org-btn tmb" data-org="Тамбовское ОПГ">Тамбовское ОПГ</button>
+        <button class="org-btn krg" data-org="Курганское ОПГ">Курганское ОПГ</button>
+        <button class="org-btn kav" data-org="Кавказское ОПГ">Кавказское ОПГ</button>
+        <button class="org-btn oreh" data-org="Ореховское ОПГ">Ореховское ОПГ</button>
+      </div>
+    </header>
+
+    <!-- Table view -->
+    <section class="view" id="tableView" aria-hidden="true">
+      <div class="topbar">
+        <div>
+          <button class="back-btn" id="backBtn">← Назад</button>
+        </div>
+        <div class="org-title" id="orgTitle">Организация</div>
+        <div id="lastUpdated" style="color:#9fa8b3;"></div>
+      </div>
+
+      <div class="table-wrap" id="tableWrap">
+        <!-- table will be inserted here -->
+      </div>
+    </section>
+  </div>
+</div>
+
+<script>
+/* Конфигурация — замените URL баннера на ваш */
+const DEFAULT_BANNER_URL = 'https://cdn.discordapp.com/attachments/1437184356459217037/1468527315251363952/ChatGPT_Image_4_._2026_._11_42_48.png?ex=69845823&is=698306a3&hm=a271918727a5f7d26ecf9ed3fc193144d300f44ffca949d727a4fdf8c75d43ed&'; // <-- вставьте сюда URL баннера
+const ORGS = ['Тамбовское ОПГ','Курганское ОПГ','Кавказское ОПГ','Ореховское ОПГ'];
+
+const bannerImg = document.getElementById('bannerImg');
+const orgButtons = document.querySelectorAll('.org-btn');
+const tableView = document.getElementById('tableView');
+const backBtn = document.getElementById('backBtn');
+const orgTitle = document.getElementById('orgTitle');
+const tableWrap = document.getElementById('tableWrap');
+const top5List = document.getElementById('top5List');
+const lastUpdated = document.getElementById('lastUpdated');
+
+let rawText = '';
+let parsed = []; // {org, nick, kills}
+let lastLoadTime = null;
+
+/* показать баннер */
+function setBanner(url){
+  bannerImg.src = url;
+}
+setBanner(DEFAULT_BANNER_URL);
+
+/* нормализация названий */
+const synonyms = {
+  'Тамбов':'Тамбовское ОПГ','Тамбовское':'Тамбовское ОПГ',
+  'Курган':'Курганское ОПГ','Курганское':'Курганское ОПГ',
+  'Кавказ':'Кавказское ОПГ','Кавказское':'Кавказское ОПГ',
+  'Орех':'Ореховское ОПГ','Ореховское':'Ореховское ОПГ',
+  'Ореховское ОПГ':'Ореховское ОПГ'
+};
+function normalizeOrg(name){
+  name = (name||'').trim();
+  if(ORGS.includes(name)) return name;
+  for(const key in synonyms){
+    if(name.toLowerCase().indexOf(key.toLowerCase()) !== -1) return synonyms[key];
+  }
+  return name;
+}
+
+/* парсер kill.txt */
+function parseKillText(text){
+  const lines = text.split(/\r?\n/).map(l=>l.trim()).filter(l=>l && !l.startsWith('#'));
+  const out = [];
+  for(const line of lines){
+    let parts = line.split('|');
+    if(parts.length < 3) parts = line.split(';');
+    if(parts.length < 3) parts = line.split(',');
+    if(parts.length < 3) parts = line.split(/\s{2,}/);
+    if(parts.length < 3){
+      const m = line.match(/^(.*?)\s+[|,:-]\s*(.*?)\s+[|,:-]\s*([0-9]+)/);
+      if(m) parts = [m[1], m[2], m[3]];
+    }
+    if(parts.length >= 3){
+      const org = normalizeOrg(parts[0].trim());
+      const nick = parts[1].trim();
+      const killsPart = parts.slice(2).join('|').trim();
+      const m = killsPart.match(/(\d+)/);
+      const kills = m ? parseInt(m[1],10) : (isNaN(Number(killsPart))?0:Number(killsPart));
+      out.push({org, nick, kills});
+    } else {
+      out.push({org:'Неизвестно', nick: line, kills:0});
+    }
+  }
+  return out;
+}
+
+/* рендер Top-5 (агрегация по нику независимо от организации) */
+function renderTop5(){
+  if(!parsed || parsed.length === 0){
+    top5List.innerHTML = '<div style="color:#7f8aa2">Нет данных.</div>';
+    return;
+  }
+  // агрегируем по nick (если один nick в разных org — суммируем)
+  const map = new Map();
+  parsed.forEach(r=>{
+    const key = r.nick;
+    map.set(key, (map.get(key)||0) + (Number(r.kills)||0));
+  });
+  const arr = Array.from(map.entries()).map(([nick,kills])=>({nick,kills}));
+  arr.sort((a,b)=>b.kills - a.kills);
+  const top = arr.slice(0,5);
+  top5List.innerHTML = '';
+  top.forEach((it, idx)=>{
+    const div = document.createElement('div');
+    div.className = 'top5-item';
+    const color = colorForIndex(idx);
+    div.innerHTML = `
+      <div class="left">
+        <span class="org-pill" style="background:${color}"></span>
+        <div style="display:flex;flex-direction:column">
+          <div class="nick">${escapeHtml(it.nick)}</div>
+          <div style="font-size:12px;color:#9fa8b3">#${idx+1}</div>
+        </div>
+      </div>
+      <div class="kills-badge">${escapeHtml(String(it.kills))} Kill's</div>
+    `;
+    top5List.appendChild(div);
+  });
+  if(top.length === 0) top5List.innerHTML = '<div style="color:#7f8aa2">Нет записей.</div>';
+}
+
+/* выбираем цвет по позиции */
+function colorForIndex(i){
+  const pal = ['#6b2bd6','#185f2f','#f2d26b','#0b2b4f','#9b59b6'];
+  return pal[i] || '#666';
+}
+
+/* утилиты */
+function escapeHtml(s){ return (s+'').replace(/[&<>"']/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+
+/* рендер таблицы по организации */
+function renderTableForOrg(orgName){
+  const data = parsed.filter(r => r.org === orgName);
+  data.sort((a,b)=>b.kills - a.kills);
+  const table = document.createElement('table');
+  const thead = document.createElement('thead');
+  thead.innerHTML = `<tr><th>Организация</th><th>NickName</th><th>Количество убийств</th></tr>`;
+  table.appendChild(thead);
+  const tbody = document.createElement('tbody');
+  if(data.length === 0){
+    tbody.innerHTML = `<tr><td colspan="3" style="padding:18px;color:#c9d1d9">Нет записей для выбранной организации.</td></tr>`;
+  } else {
+    data.forEach(row=>{
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td>${escapeHtml(row.org)}</td><td>${escapeHtml(row.nick)}</td><td class="kills">${escapeHtml(String(row.kills))} Kill's</td>`;
+      tbody.appendChild(tr);
+    });
+  }
+  table.appendChild(tbody);
+  tableWrap.innerHTML = '';
+  tableWrap.appendChild(table);
+  orgTitle.textContent = orgName;
+  lastUpdated.textContent = lastLoadTime ? 'Последняя загрузка: ' + (new Date(lastLoadTime)).toLocaleString() : '';
+  tableView.classList.add('active');
+  tableView.setAttribute('aria-hidden','false');
+  tableWrap.scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+/* попытка загрузить kill.txt (должен быть рядом на сервере) */
+async function tryLoadKillFile(){
+  try {
+    const res = await fetch('kill.txt', {cache:'no-store'});
+    if(!res.ok) throw new Error('status ' + res.status);
+    const text = await res.text();
+    rawText = text;
+    parsed = parseKillText(rawText);
+    lastLoadTime = Date.now();
+    renderTop5();
+    return true;
+  } catch (e){
+    console.warn('kill.txt not loaded:', e);
+    top5List.innerHTML = '<div style="color:#7f8aa2">Ошибка загрузки kill.txt — разместите файл рядом с index.html на сервере.</div>';
+    return false;
+  }
+}
+
+/* события кнопок */
+orgButtons.forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    const org = btn.dataset.org;
+    renderTableForOrg(org);
+  });
+});
+backBtn.addEventListener('click', ()=>{
+  tableView.classList.remove('active');
+  tableView.setAttribute('aria-hidden','true');
+  window.scrollTo({top:0,behavior:'smooth'});
+});
+
+/* старт */
+(async ()=>{
+  await tryLoadKillFile();
+  // если файл доступен по http и вы хотите автообновление - можно добавить polling здесь (но вы просили без лишних кнопок)
+})();
+</script>
+</body>
+</html>
